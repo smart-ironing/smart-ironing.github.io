@@ -624,6 +624,46 @@
       }
     }
 
+    async function deleteOrder(id) {
+      const targetOrder = orders.find(x => String(x.id) === String(id));
+      if (!targetOrder) return;
+
+      const slNo = getOrderSlNo(targetOrder, orders.indexOf(targetOrder));
+      const confirmed = confirm(
+        `⚠️ Delete Order SL No. ${slNo}?\n\nName: ${targetOrder.name}\nMobile: ${targetOrder.mobile}\nAmount: ₹${Number(targetOrder.amount || 0).toFixed(2)}\n\nThis will permanently delete this order from the database, All Orders list, and Earnings Report. This cannot be undone.`
+      );
+      if (!confirmed) return;
+
+      // Remove from local array immediately so all views update at once
+      const idx = orders.findIndex(x => String(x.id) === String(id));
+      if (idx !== -1) orders.splice(idx, 1);
+
+      // Also clear localStorage paid/mode data for this order
+      try {
+        const paidMap = getLocalPaidMap(); delete paidMap[String(id)]; localStorage.setItem(PAID_STORAGE_KEY, JSON.stringify(paidMap));
+        const ovMap = getLocalPaidOverrideMap(); delete ovMap[String(id)]; localStorage.setItem(PAID_OVERRIDE_KEY, JSON.stringify(ovMap));
+        const dateMap = getLocalPaidDateMap(); delete dateMap[String(id)]; localStorage.setItem(PAID_DATE_STORAGE_KEY, JSON.stringify(dateMap));
+        const modeMap = getLocalPaymentModeMap(); delete modeMap[String(id)]; localStorage.setItem(PAYMENT_MODE_KEY, JSON.stringify(modeMap));
+      } catch (e) {}
+
+      // Refresh all open views immediately
+      if (document.getElementById('searchDiv').style.display === 'block') performSearch();
+      if (document.getElementById('allOrdersDiv').style.display === 'block') renderAllOrdersTable();
+
+      // Delete from Supabase
+      const { error } = await supabaseClient
+        .from('orders')
+        .delete()
+        .eq('id', id);
+
+      if (error) {
+        alert('⚠️ Deleted from this device, but could not delete from cloud database:\n' + error.message + '\n\nPlease check your Supabase DELETE policy.');
+        // Re-sync to restore accurate state
+        await loadOrders();
+      }
+      // Supabase realtime will trigger loadOrders automatically on success
+    }
+
     // ---------- Item lists ----------
     const laundryClothList = [
       { name: 'Shirt', dc: 90, pl: 60 },
@@ -1080,6 +1120,7 @@
             <div class="order-actions-left">
               <button type="button" class="small-btn primary" onclick="showReceipt(${o.id}, ${slNo})">View Receipt</button>
               <button type="button" class="small-btn secondary" onclick="toggleEditOrder(${o.id})">Edit Count / Order</button>
+              <button type="button" class="small-btn" style="background:#e53935; color:#fff; border:none;" onclick="deleteOrder(${o.id})">🗑️ Delete</button>
             </div>
             <div style="display:inline-flex; flex-direction:column; align-items:flex-end; gap:4px;">
               <label class="paid-box ${isPaid ? 'is-paid' : ''}" title="Tick to mark Paid, untick to mark Unpaid">
