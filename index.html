@@ -1069,9 +1069,10 @@
           : ((o.unit_price !== undefined && o.unit_price !== null) ? o.unit_price : 0);
         const hasBreakdown = Boolean(parseBreakdownFromMaterial(o.material));
         const isPaid = isOrderPaid(o);
+        const payMode = getOrderPaymentMode(o);
 
         div.innerHTML = `
-          <div class="sl-inline">SL No: ${slNo}${isPaid ? '<span class="paid-badge">PAID</span>' : ''}</div>
+          <div class="sl-inline">SL No: ${slNo}${isPaid ? `<span class="paid-badge">PAID${payMode ? ' · ' + payMode : ''}</span>` : ''}</div>
           <strong>${o.name}</strong> – ${o.mobile}<br>
           ${o.service} on ${o.date}<br>
           ${o.material} • Count: <strong>${o.quantity}</strong> = <strong>₹${amountStr}</strong><br>
@@ -1080,10 +1081,17 @@
               <button type="button" class="small-btn primary" onclick="showReceipt(${o.id}, ${slNo})">View Receipt</button>
               <button type="button" class="small-btn secondary" onclick="toggleEditOrder(${o.id})">Edit Count / Order</button>
             </div>
-            <label class="paid-box ${isPaid ? 'is-paid' : ''}" title="Tick to mark Paid, untick to mark Unpaid">
-              <input type="checkbox" ${isPaid ? 'checked' : ''} onchange="toggleOrderPaid(${o.id}, this.checked)">
-              <span>${isPaid ? 'Paid ✓' : 'Paid'}</span>
-            </label>
+            <div style="display:inline-flex; flex-direction:column; align-items:flex-end; gap:4px;">
+              <label class="paid-box ${isPaid ? 'is-paid' : ''}" title="Tick to mark Paid, untick to mark Unpaid">
+                <input type="checkbox" ${isPaid ? 'checked' : ''} onchange="selectPaymentMode(${o.id}, this.checked)">
+                <span>${isPaid ? 'Paid ✓' : 'Paid'}</span>
+              </label>
+              <span id="payMode-${o.id}" style="display:none; gap:5px; align-items:center;">
+                <span style="font-size:12px; color:#555; margin-right:2px;">via:</span>
+                <button type="button" class="small-btn success" style="padding:3px 10px; font-size:12px;" onclick="confirmPaymentMode(${o.id}, 'GPay')">📱 GPay</button>
+                <button type="button" class="small-btn secondary" style="padding:3px 10px; font-size:12px;" onclick="confirmPaymentMode(${o.id}, 'Cash')">💵 Cash</button>
+              </span>
+            </div>
           </div>
           <div id="editBox-${o.id}" class="edit-panel" style="display:none;">
             <label style="font-size:13px;">Customer Name</label>
@@ -1359,7 +1367,25 @@
     const PAID_STORAGE_KEY = 'smart_ironing_paid_orders_v1';
     const PAID_OVERRIDE_KEY = 'smart_ironing_paid_override_v1';
     const PAID_DATE_STORAGE_KEY = 'smart_ironing_paid_dates_v1';
+    const PAYMENT_MODE_KEY = 'smart_ironing_payment_mode_v1';
     let paidColumnWarned = false;
+
+    function getLocalPaymentModeMap() {
+      try { return JSON.parse(localStorage.getItem(PAYMENT_MODE_KEY) || '{}'); } catch (e) { return {}; }
+    }
+    function setLocalPaymentMode(id, mode) {
+      try {
+        const map = getLocalPaymentModeMap();
+        if (mode) map[String(id)] = mode;
+        else delete map[String(id)];
+        localStorage.setItem(PAYMENT_MODE_KEY, JSON.stringify(map));
+      } catch (e) { console.warn('Could not persist payment mode:', e); }
+    }
+    function getOrderPaymentMode(order) {
+      if (!order) return null;
+      if (order.payment_mode) return order.payment_mode;
+      return getLocalPaymentModeMap()[String(order.id)] || null;
+    }
 
     function getLocalPaidMap() {
       try {
@@ -1446,16 +1472,19 @@
       return getLocalTodayStr();
     }
 
-    async function toggleOrderPaid(id, isPaid) {
+    async function toggleOrderPaid(id, isPaid, paymentMode) {
       const targetOrder = orders.find(x => String(x.id) === String(id));
       const matchId = targetOrder ? targetOrder.id : id;
       const paidDate = isPaid ? getLocalTodayStr() : null;
+      const mode = isPaid ? (paymentMode || null) : null;
 
       setLocalPaidStatus(matchId, isPaid, true);
       setLocalPaidDate(matchId, paidDate);
+      setLocalPaymentMode(matchId, mode);
       if (targetOrder) {
         targetOrder.paid = isPaid;
         targetOrder.paid_at = paidDate;
+        targetOrder.payment_mode = mode;
       }
 
       if (document.getElementById('searchDiv').style.display === 'block') {
@@ -1467,7 +1496,7 @@
 
       let { data, error } = await supabaseClient
         .from('orders')
-        .update({ paid: isPaid, paid_at: paidDate })
+        .update({ paid: isPaid, paid_at: paidDate, payment_mode: mode })
         .eq('id', matchId)
         .select();
 
@@ -1487,9 +1516,28 @@
         console.warn('Supabase paid update fallback to localStorage:', error ? error.message : '0 rows updated (check RLS UPDATE policy)');
         if (!paidColumnWarned) {
           paidColumnWarned = true;
-          alert('Paid status updated on this device. To sync Paid status across all devices, ensure "paid" (boolean), "paid_at" (text) columns and an UPDATE policy exist on your Supabase "orders" table.');
+          alert('Paid status updated on this device. To sync Paid status across all devices, ensure "paid" (boolean), "paid_at" (text), "payment_mode" (text) columns and an UPDATE policy exist on your Supabase "orders" table.');
         }
       }
+    }
+
+    function selectPaymentMode(id, currentIsPaid) {
+      const el = document.getElementById('payMode-' + id);
+      if (!el) return;
+      if (!currentIsPaid) {
+        // Unchecking — mark unpaid
+        el.style.display = 'none';
+        toggleOrderPaid(id, false, null);
+        return;
+      }
+      // Show inline GPay / Cash buttons
+      el.style.display = 'inline-flex';
+    }
+
+    function confirmPaymentMode(id, mode) {
+      const el = document.getElementById('payMode-' + id);
+      if (el) el.style.display = 'none';
+      toggleOrderPaid(id, true, mode);
     }
 
     function showReceipt(id, explicitSl, fromPopState) {
@@ -1498,11 +1546,12 @@
       const o = orders[idx];
       const slNo = explicitSl !== undefined ? explicitSl : getOrderSlNo(o, idx);
       const isPaid = isOrderPaid(o);
+      const payMode = getOrderPaymentMode(o);
 
       const rawMobile = (o.mobile || '').toString().trim();
       const dialNumber = rawMobile.replace(/[^+\d]/g, '');
 
-      document.getElementById('receiptSlNo').innerHTML = `SL No: ${slNo}${isPaid ? '<span class="paid-badge">PAID</span>' : ''}`;
+      document.getElementById('receiptSlNo').innerHTML = `SL No: ${slNo}${isPaid ? `<span class="paid-badge">PAID${payMode ? ' · ' + payMode : ''}</span>` : ''}`;
       document.getElementById('receiptBody').innerHTML = `
         <div class="receipt-row"><strong>Service:</strong> ${escapeHtml(o.service)}</div>
         <div class="receipt-row"><strong>Name:</strong> ${escapeHtml(o.name)}</div>
@@ -1511,7 +1560,7 @@
         <div class="receipt-row"><strong>Item(s):</strong> ${escapeHtml(o.material)}</div>
         <div class="receipt-row"><strong>Count / Quantity:</strong> ${o.quantity}</div>
         <div class="receipt-row" style="font-size:17px;"><strong>Amount:</strong> ₹${Number(o.amount).toFixed(2)}</div>
-        ${isPaid ? '<div class="receipt-row" style="color:#2e7d32; font-weight:bold;"><strong>Payment:</strong> PAID</div>' : ''}
+        ${isPaid ? `<div class="receipt-row" style="color:#2e7d32; font-weight:bold;"><strong>Payment:</strong> PAID${payMode ? ` <span style="background:${payMode === 'GPay' ? '#1a73e8' : '#388e3c'}; color:#fff; border-radius:4px; padding:2px 10px; font-size:13px; margin-left:6px;">${payMode === 'GPay' ? '📱 GPay' : '💵 Cash'}</span>` : ''}</div>` : ''}
       `;
 
       document.getElementById('receiptModal').style.display = 'flex';
@@ -1921,7 +1970,7 @@
       const filter = filterEl ? filterEl.value : 'ALL';
 
       const allRows = orders
-        .map((o, idx) => ({ order: o, slNo: getOrderSlNo(o, idx), isPaid: isOrderPaid(o) }));
+        .map((o, idx) => ({ order: o, slNo: getOrderSlNo(o, idx), isPaid: isOrderPaid(o), payMode: getOrderPaymentMode(o) }));
 
       // Compute totals from ALL orders (regardless of filter)
       let totalPaid = 0, totalUnpaid = 0, grandTotal = 0;
@@ -1950,13 +1999,17 @@
                 <th>Mobile</th>
                 <th>Amount (₹)</th>
                 <th>Paid</th>
+                <th>Mode</th>
               </tr>
             </thead>
             <tbody>
         `;
 
-        rows.forEach(({ order: o, slNo, isPaid }) => {
+        rows.forEach(({ order: o, slNo, isPaid, payMode }) => {
           const amtStr = (o.amount !== undefined && o.amount !== null) ? Number(o.amount).toFixed(2) : '0.00';
+          const modeLabel = payMode
+            ? `<span style="display:inline-block; padding:2px 8px; border-radius:4px; font-size:11px; font-weight:bold; background:${payMode === 'GPay' ? '#1a73e8' : '#388e3c'}; color:#fff;">${payMode === 'GPay' ? '📱 GPay' : '💵 Cash'}</span>`
+            : `<span style="color:#aaa; font-size:11px;">—</span>`;
           html += `
             <tr>
               <td style="color:#d32f2f; font-weight:bold;">${slNo}</td>
@@ -1968,6 +2021,7 @@
                   ${isPaid ? 'Paid' : 'Unpaid'}
                 </span>
               </td>
+              <td style="text-align:center;">${modeLabel}</td>
             </tr>
           `;
         });
