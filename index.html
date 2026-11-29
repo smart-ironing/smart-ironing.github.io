@@ -378,12 +378,322 @@
       font-weight: bold;
     }
 
+    /* ---------- Welcome Page Styles ---------- */
+    body {
+      background: linear-gradient(160deg, #e8eaf6 0%, #f4f6fb 55%, #eef2f7 100%);
+      min-height: 100vh;
+    }
+
+    #homeDiv.welcome-container {
+      padding: 0;
+      overflow: hidden;
+      border-radius: 16px;
+      box-shadow: 0 12px 32px rgba(30, 58, 138, 0.12);
+      border: 1px solid rgba(63, 81, 181, 0.1);
+    }
+
+    .welcome-hero {
+      background: linear-gradient(135deg, #3f51b5 0%, #283593 55%, #1a237e 100%);
+      color: #fff;
+      padding: 26px 22px 22px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .welcome-hero::before {
+      content: "";
+      position: absolute;
+      top: -40px;
+      right: -40px;
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.08);
+      pointer-events: none;
+    }
+
+    .welcome-hero::after {
+      content: "";
+      position: absolute;
+      bottom: -50px;
+      left: -30px;
+      width: 120px;
+      height: 120px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.06);
+      pointer-events: none;
+    }
+
+    .welcome-logo-badge {
+      width: 60px;
+      height: 60px;
+      margin: 0 auto 12px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+    }
+
+    .welcome-hero h1 {
+      margin: 0;
+      color: #fff;
+      font-size: 24px;
+      letter-spacing: 0.3px;
+      font-weight: 700;
+    }
+
+    .welcome-subtitle {
+      margin: 4px 0 14px;
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.85);
+      letter-spacing: 0.4px;
+    }
+
+    .welcome-status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #fff;
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      margin: 0;
+    }
+
+    .welcome-status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #69f0ae;
+      box-shadow: 0 0 0 3px rgba(105, 240, 174, 0.25);
+      flex-shrink: 0;
+    }
+
+    .welcome-body {
+      padding: 20px;
+      background: #fff;
+    }
+
+    .welcome-section-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: #7986cb;
+      margin: 0 0 10px;
+    }
+
+    .service-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .service-card {
+      margin: 0;
+      padding: 18px 12px;
+      border-radius: 14px;
+      border: none;
+      color: #fff;
+      text-align: center;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.16s ease, box-shadow 0.16s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .service-card:hover {
+      transform: translateY(-2px);
+    }
+
+    .service-card:active {
+      transform: scale(0.98);
+    }
+
+    .service-card.laundry-card {
+      background: linear-gradient(135deg, #3f51b5 0%, #5c6bc0 100%);
+      box-shadow: 0 6px 16px rgba(63, 81, 181, 0.28);
+    }
+
+    .service-card.ironing-card {
+      background: linear-gradient(135deg, #f57c00 0%, #ffa726 100%);
+      box-shadow: 0 6px 16px rgba(245, 124, 0, 0.28);
+    }
+
+    .service-icon-circle {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+    }
+
+    .service-card-title {
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+
+    .service-card-desc {
+      font-size: 11px;
+      opacity: 0.9;
+      font-weight: 400;
+    }
+
+    .quick-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .quick-tile {
+      margin: 0;
+      padding: 13px 10px;
+      border-radius: 12px;
+      background: #f5f7ff;
+      border: 1px solid #e0e6f8;
+      color: #283593;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: background 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+    }
+
+    .quick-tile:hover {
+      background: #ebf0ff;
+      border-color: #c5cae9;
+      transform: translateY(-1px);
+    }
+
+    .quick-tile-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      box-shadow: 0 2px 6px rgba(63, 81, 181, 0.1);
+      flex-shrink: 0;
+    }
+
+    .quick-tile-text strong {
+      display: block;
+      font-size: 13px;
+      color: #1a237e;
+      margin-bottom: 2px;
+    }
+
+    .quick-tile-text span {
+      display: block;
+      font-size: 11px;
+      color: #5c6bc0;
+      font-weight: 400;
+    }
+
+    .welcome-stats-bar {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 10px 8px;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+
+    .welcome-stat-val {
+      font-size: 15px;
+      font-weight: 700;
+      color: #1e293b;
+    }
+
+    .welcome-stat-lbl {
+      font-size: 11px;
+      color: #64748b;
+      margin-top: 2px;
+    }
+
+    .welcome-footer-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      border-top: 1px solid #f0f2f5;
+      padding-top: 14px;
+    }
+
+    .admin-btn {
+      margin: 0;
+      padding: 11px 14px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      color: #334155;
+      font-size: 14px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.15s ease;
+    }
+
+    .admin-btn:hover {
+      background: #f1f5f9;
+    }
+
+    .clean-btn {
+      margin: 0;
+      padding: 9px 14px;
+      border-radius: 10px;
+      background: #fff5f5;
+      border: 1px solid #fecaca;
+      color: #c62828;
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s ease;
+    }
+
+    .clean-btn:hover {
+      background: #ffebee;
+    }
+
     @media (max-width: 600px) {
       .container {
         margin: 0;
         max-width: 100%;
         min-height: 100vh;
         border-radius: 0;
+        box-shadow: none;
+      }
+
+      #homeDiv.welcome-container {
+        border-radius: 0;
+        border: none;
         box-shadow: none;
       }
     }
@@ -542,6 +852,7 @@
         if (statusEl) {
           statusEl.textContent = `Connected • ${orders.length} shared orders`;
         }
+        updateHomeStats();
         if (document.getElementById('searchDiv').style.display === 'block') {
           const currentQuery = document.getElementById('searchQuery').value.trim();
           if (currentQuery !== '') {
@@ -552,6 +863,30 @@
           renderAllOrdersTable();
         }
       }
+    }
+
+    function updateHomeStats() {
+      const todayEl = document.getElementById('homeStatToday');
+      const paidEl = document.getElementById('homeStatPaid');
+      const unpaidEl = document.getElementById('homeStatUnpaid');
+      if (!todayEl || !paidEl || !unpaidEl) return;
+
+      const todayStr = getLocalTodayStr();
+      let todayCount = 0;
+      let paidCount = 0;
+      let unpaidCount = 0;
+
+      orders.forEach(o => {
+        if (o && o.date && String(o.date).slice(0, 10) === todayStr) {
+          todayCount++;
+        }
+        if (isOrderPaid(o)) paidCount++;
+        else unpaidCount++;
+      });
+
+      todayEl.textContent = todayCount;
+      paidEl.textContent = paidCount;
+      unpaidEl.textContent = unpaidCount;
     }
 
     supabaseClient
@@ -1628,6 +1963,9 @@
       if (viewName !== 'receipt') {
         document.getElementById('receiptModal').style.display = 'none';
       }
+      if (viewName === 'home') {
+        updateHomeStats();
+      }
     }
 
     function pushViewHistory(viewName, extra = {}, replace = false) {
@@ -2137,15 +2475,87 @@
 </head>
 
 <body>
-  <div id="homeDiv" class="container">
-    <h1>Welcome</h1>
-    <div id="dbStatus" class="status">Connecting to shared database...</div>
-    <button class="primary" onclick="openOrderForm('Laundry')">Laundry</button>
-    <button class="secondary" onclick="openOrderForm('Ironing')">Ironing</button>
-    <input type="button" class="link" value="Search Orders" onclick="openSearch()">
-    <input type="button" class="link" value="All Orders (SL No List)" onclick="openAllOrders()">
-    <input type="button" class="link" value="Admin Login (Monthly Report)" onclick="openAdminLogin()">
-    <button class="danger" onclick="deleteOldOrders()">Clean Old Orders (45+ Days)</button>
+  <div id="homeDiv" class="container welcome-container">
+    <div class="welcome-hero">
+      <div class="welcome-logo-badge">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 17h18v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2z"/>
+          <path d="M5 17l2-7h10l2 7"/>
+          <path d="M8 10V7a4 4 0 0 1 8 0v3"/>
+          <path d="M12 4v1"/>
+        </svg>
+      </div>
+      <h1>Smart Ironing</h1>
+      <div class="welcome-subtitle">Laundry &amp; Steam Pressing Service</div>
+      <div class="welcome-status-pill">
+        <span class="welcome-status-dot"></span>
+        <span id="dbStatus">Connecting to shared database...</span>
+      </div>
+    </div>
+
+    <div class="welcome-body">
+      <div class="welcome-section-label">New Order</div>
+      <div class="service-grid">
+        <button type="button" class="service-card laundry-card" onclick="openOrderForm('Laundry')">
+          <div class="service-icon-circle">🧺</div>
+          <span class="service-card-title">Laundry</span>
+          <span class="service-card-desc">Wash, Dry Clean &amp; Fold</span>
+        </button>
+        <button type="button" class="service-card ironing-card" onclick="openOrderForm('Ironing')">
+          <div class="service-icon-circle">
+            <svg width="26" height="26" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M5 21C5 15.5 9.5 11.5 16.5 11.5H25L27 21H5Z" fill="#ffffff"/>
+              <path d="M10.5 11.5C11.2 7.2 14.8 5.5 21 5.5H23.5L24.3 8.5H20.5C16.5 8.5 14.2 9.5 13.6 11.5H10.5Z" fill="#ffffff" opacity="0.92"/>
+              <path d="M4 22.5H27.5L26.5 25H3L4 22.5Z" fill="#fff8e1"/>
+            </svg>
+          </div>
+          <span class="service-card-title">Ironing</span>
+          <span class="service-card-desc">Crisp Steam Pressing</span>
+        </button>
+      </div>
+
+      <div class="welcome-section-label">Manage Orders</div>
+      <div class="quick-grid">
+        <button type="button" class="quick-tile" onclick="openSearch()">
+          <div class="quick-tile-icon">🔍</div>
+          <div class="quick-tile-text">
+            <strong>Search Orders</strong>
+            <span>SL No, Name, Mobile</span>
+          </div>
+        </button>
+        <button type="button" class="quick-tile" onclick="openAllOrders()">
+          <div class="quick-tile-icon">📋</div>
+          <div class="quick-tile-text">
+            <strong>All Orders</strong>
+            <span>SL No List &amp; Totals</span>
+          </div>
+        </button>
+      </div>
+
+      <div class="welcome-stats-bar" id="homeStatsBar">
+        <div>
+          <div class="welcome-stat-val" id="homeStatToday">0</div>
+          <div class="welcome-stat-lbl">Today</div>
+        </div>
+        <div>
+          <div class="welcome-stat-val" style="color:#2e7d32;" id="homeStatPaid">0</div>
+          <div class="welcome-stat-lbl">Paid</div>
+        </div>
+        <div>
+          <div class="welcome-stat-val" style="color:#c62828;" id="homeStatUnpaid">0</div>
+          <div class="welcome-stat-lbl">Unpaid</div>
+        </div>
+      </div>
+
+      <div class="welcome-footer-actions">
+        <button type="button" class="admin-btn" onclick="openAdminLogin()">
+          <span>📊</span> Admin Login (Monthly Report)
+        </button>
+        <button type="button" class="clean-btn" onclick="deleteOldOrders()">
+          <span>🧹</span> Clean Old Orders (45+ Days)
+        </button>
+      </div>
+    </div>
   </div>
 
   <div id="orderFormDiv" class="container" style="display:none;">
