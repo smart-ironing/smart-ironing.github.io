@@ -2016,10 +2016,16 @@
     const ADMIN_USER = 'admin';
     const ADMIN_PASS = 'admin123';
     let isAdminLoggedIn = false;
+    let pendingAdminTarget = 'adminReport';
 
-    function openAdminLogin() {
+    function openAdminLogin(target = 'adminReport') {
+      pendingAdminTarget = target;
       if (isAdminLoggedIn) {
-        openAdminReport(false);
+        if (target === 'allOrders') {
+          openAllOrders(true);
+        } else {
+          openAdminReport(false);
+        }
         return;
       }
       document.getElementById('adminUser').value = '';
@@ -2037,7 +2043,11 @@
       if (user === ADMIN_USER && pass === ADMIN_PASS) {
         isAdminLoggedIn = true;
         errEl.textContent = '';
-        await openAdminReport(true);
+        if (pendingAdminTarget === 'allOrders') {
+          await openAllOrders(true);
+        } else {
+          await openAdminReport(true);
+        }
       } else {
         errEl.textContent = 'Invalid username or password.';
       }
@@ -2360,7 +2370,11 @@
       await loadOrders();
     }
 
-    async function openAllOrders() {
+    async function openAllOrders(skipAuth) {
+      if (!isAdminLoggedIn && !skipAuth) {
+        openAdminLogin('allOrders');
+        return;
+      }
       setVisibleView('allOrders');
       pushViewHistory('allOrders');
       await loadOrders();
@@ -2483,8 +2497,13 @@
       } else if (state.view === 'search') {
         setVisibleView('search');
       } else if (state.view === 'allOrders') {
-        setVisibleView('allOrders');
-        renderAllOrdersTable();
+        if (isAdminLoggedIn) {
+          setVisibleView('allOrders');
+          renderAllOrdersTable();
+        } else {
+          pendingAdminTarget = 'allOrders';
+          setVisibleView('adminLogin');
+        }
       } else if (state.view === 'receipt') {
         setVisibleView('search');
         if (state.orderId !== undefined) {
