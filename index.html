@@ -1771,6 +1771,10 @@
     function getOrderPaymentMode(order) {
       if (!order) return null;
       if (order.payment_mode) return order.payment_mode;
+      if (order.paid_at && String(order.paid_at).includes('|')) {
+        const part = String(order.paid_at).split('|')[1];
+        if (part === 'GPay' || part === 'Cash') return part;
+      }
       return getLocalPaymentModeMap()[String(order.id)] || null;
     }
 
@@ -1864,13 +1868,14 @@
       const matchId = targetOrder ? targetOrder.id : id;
       const paidDate = isPaid ? getLocalTodayStr() : null;
       const mode = isPaid ? (paymentMode || null) : null;
+      const paidAtEncoded = isPaid ? (mode ? `${paidDate}|${mode}` : paidDate) : null;
 
       setLocalPaidStatus(matchId, isPaid, true);
       setLocalPaidDate(matchId, paidDate);
       setLocalPaymentMode(matchId, mode);
       if (targetOrder) {
         targetOrder.paid = isPaid;
-        targetOrder.paid_at = paidDate;
+        targetOrder.paid_at = paidAtEncoded;
         targetOrder.payment_mode = mode;
       }
 
@@ -1888,6 +1893,16 @@
         .select();
 
       if (error) {
+        const retryWithEncoded = await supabaseClient
+          .from('orders')
+          .update({ paid: isPaid, paid_at: paidAtEncoded })
+          .eq('id', matchId)
+          .select();
+        data = retryWithEncoded.data;
+        error = retryWithEncoded.error;
+      }
+
+      if (error) {
         const retry = await supabaseClient
           .from('orders')
           .update({ paid: isPaid })
@@ -1903,7 +1918,7 @@
         console.warn('Supabase paid update fallback to localStorage:', error ? error.message : '0 rows updated (check RLS UPDATE policy)');
         if (!paidColumnWarned) {
           paidColumnWarned = true;
-          alert('Paid status updated on this device. To sync Paid status across all devices, ensure "paid" (boolean), "paid_at" (text), "payment_mode" (text) columns and an UPDATE policy exist on your Supabase "orders" table.');
+          alert('Paid status updated on this device. To sync Paid status across all devices, ensure "paid" (boolean), "paid_at" (text) columns and an UPDATE policy exist on your Supabase "orders" table.');
         }
       }
     }
