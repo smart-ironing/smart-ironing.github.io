@@ -1769,7 +1769,7 @@
       } catch (e) { console.warn('Could not persist payment mode:', e); }
     }
     function getOrderPaymentMode(order) {
-      if (!order) return null;
+      if (!order || !isOrderPaid(order)) return null;
       if (order.payment_mode) return order.payment_mode;
       if (order.paid_at && String(order.paid_at).includes('|')) {
         const part = String(order.paid_at).split('|')[1];
