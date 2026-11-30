@@ -802,7 +802,54 @@
       }
     }
 
+    function resolveAllOrderSlNos() {
+      const usedSl = new Set();
+      // First reserve any explicit cloud SL numbers
+      for (let idx = orders.length - 1; idx >= 0; idx--) {
+        const o = orders[idx];
+        if (!o) continue;
+        const cloudSl = (o.sl_no !== undefined && o.sl_no !== null && !isNaN(Number(o.sl_no)))
+          ? Number(o.sl_no)
+          : ((o.slNo !== undefined && o.slNo !== null && !isNaN(Number(o.slNo))) ? Number(o.slNo) : null);
+        if (cloudSl !== null && !usedSl.has(cloudSl)) {
+          o._resolvedSlNo = cloudSl;
+          usedSl.add(cloudSl);
+        } else {
+          delete o._resolvedSlNo;
+        }
+      }
+
+      // Second pass oldest -> newest: assign strictly unique, increasing SL numbers
+      const localMap = getLocalSlMap();
+      let prevSl = 99;
+      for (let idx = orders.length - 1; idx >= 0; idx--) {
+        const o = orders[idx];
+        if (!o) continue;
+        if (o._resolvedSlNo !== undefined) {
+          if (o._resolvedSlNo > prevSl) prevSl = o._resolvedSlNo;
+          continue;
+        }
+        const cached = (o.id !== undefined && o.id !== null) ? Number(localMap[String(o.id)]) : NaN;
+        let sl;
+        if (!isNaN(cached) && cached >= 100 && cached > prevSl && !usedSl.has(cached)) {
+          sl = cached;
+        } else {
+          sl = prevSl + 1;
+          while (usedSl.has(sl)) sl++;
+        }
+        o._resolvedSlNo = sl;
+        usedSl.add(sl);
+        prevSl = sl;
+        if (o.id !== undefined && o.id !== null) {
+          setLocalSlNo(o.id, sl);
+        }
+      }
+    }
+
     function getOrderSlNo(order, indexFromNewest) {
+      if (order && order._resolvedSlNo !== undefined && !isNaN(Number(order._resolvedSlNo))) {
+        return Number(order._resolvedSlNo);
+      }
       if (order && order.sl_no !== undefined && order.sl_no !== null && !isNaN(Number(order.sl_no))) {
         return Number(order.sl_no);
       }
@@ -854,6 +901,7 @@
         if (orders.length > 0) {
           supportsSlColumn = ('sl_no' in orders[0]) || ('slNo' in orders[0]);
         }
+        resolveAllOrderSlNos();
         let maxSl = Math.max(99, getStoredLastSlNo(), cloudLastSlNo);
         for (let idx = orders.length - 1; idx >= 0; idx--) {
           const sl = getOrderSlNo(orders[idx], idx);
@@ -2701,8 +2749,8 @@
 
   <div id="adminLoginDiv" class="container" style="display:none;">
     <h2>Admin Login</h2>
-    <div class="field"><label>Username</label><input type="text" id="adminUser" placeholder="Enter username"></div>
-    <div class="field"><label>Password</label><input type="password" id="adminPass" placeholder="Enter password"></div>
+    <div class="field"><label>Username</label><input type="text" id="adminUser" name="staff_id_field" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="Enter username"></div>
+    <div class="field"><label>Password</label><input type="text" id="adminPass" name="staff_key_field" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" style="-webkit-text-security: disc;" placeholder="Enter password"></div>
     <div id="adminLoginError" style="color:#e53935; font-size:13px; margin-bottom:8px;"></div>
     <button type="button" class="primary" onclick="handleAdminLogin()">Login</button>
     <input type="button" class="link" value="Back" onclick="showHome()">
