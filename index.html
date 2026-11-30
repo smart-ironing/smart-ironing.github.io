@@ -2724,7 +2724,10 @@
   </div>
 
   <div id="allOrdersDiv" class="container" style="display:none; max-width:600px;">
-    <h2>All Orders (SL No List)</h2>
+    <div style="display:flex; justify-content:space-between; align-items:center; gap:10px; margin-bottom:10px;">
+      <h2 style="margin:0;">All Orders (SL No List)</h2>
+      <button type="button" class="small-btn secondary" onclick="logoutAdmin()" style="margin:0; padding:6px 12px; font-weight:bold;">Logout</button>
+    </div>
     <div class="field">
       <label for="allOrdersPaidFilter">Filter</label>
       <select id="allOrdersPaidFilter" onchange="renderAllOrdersTable()">
