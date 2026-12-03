@@ -819,8 +819,8 @@
         }
       }
 
-      // Second pass oldest -> newest: assign strictly unique, increasing SL numbers
-      const localMap = getLocalSlMap();
+      // Second pass oldest -> newest: assign strictly unique, deterministic SL numbers
+      // from the shared cloud orders list so all devices match 100% (no stale localStorage drift)
       let prevSl = 99;
       for (let idx = orders.length - 1; idx >= 0; idx--) {
         const o = orders[idx];
@@ -829,20 +829,11 @@
           if (o._resolvedSlNo > prevSl) prevSl = o._resolvedSlNo;
           continue;
         }
-        const cached = (o.id !== undefined && o.id !== null) ? Number(localMap[String(o.id)]) : NaN;
-        let sl;
-        if (!isNaN(cached) && cached >= 100 && cached > prevSl && !usedSl.has(cached)) {
-          sl = cached;
-        } else {
-          sl = prevSl + 1;
-          while (usedSl.has(sl)) sl++;
-        }
+        let sl = prevSl + 1;
+        while (usedSl.has(sl)) sl++;
         o._resolvedSlNo = sl;
         usedSl.add(sl);
         prevSl = sl;
-        if (o.id !== undefined && o.id !== null) {
-          setLocalSlNo(o.id, sl);
-        }
       }
     }
 
